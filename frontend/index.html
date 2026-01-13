@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>DISPERSE | Sistem Informasi Pesan Terdistribusi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --bg-main: radial-gradient(circle at top, #020617, #020617, #000);
+  --glass: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.12);
+  --primary: #3b82f6;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --text-soft: #94a3b8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Inter, system-ui, sans-serif;
+  background: var(--bg-main);
+  color: #e5e7eb;
+}
+
+/* HEADER */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 36px;
+  background: linear-gradient(180deg, #020617, #000);
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+
+header small {
+  color: var(--text-soft);
+}
+
+/* STATUS */
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.dot.online { background: var(--success); }
+.dot.offline { background: var(--danger); }
+
+/* LAYOUT */
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 36px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 24px;
+}
+
+/* CARD */
+.card {
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  padding: 26px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.card h3 {
+  margin-top: 0;
+  margin-bottom: 18px;
+  font-size: 18px;
+}
+
+/* FORM */
+label {
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+select, input, button {
+  width: 100%;
+  margin-top: 8px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(0,0,0,0.4);
+  color: white;
+  font-size: 14px;
+}
+
+button {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  letter-spacing: .4px;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 30px rgba(59,130,246,0.45);
+}
+
+/* SYSTEM INFO */
+.system p {
+  margin: 10px 0;
+  line-height: 1.6;
+}
+
+/* LOG */
+.log {
+  padding: 14px 16px;
+  border-left: 4px solid var(--primary);
+  background: rgba(0,0,0,0.35);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.log b {
+  font-size: 15px;
+}
+
+.log small {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-soft);
+  font-size: 12px;
+  opacity: .7;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>DISPERSE</h1>
+    <small id="user">Sistem Informasi Pesan Terdistribusi</small>
+  </div>
+
+  <div class="status-badge">
+    <div id="dot" class="dot"></div>
+    <span id="status">Menunggu Koneksi</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="grid">
+
+    <!-- KIRIM PESAN -->
+    <div class="card">
+      <h3>Kirim Pesan</h3>
+
+      <label>Target Node</label>
+      <select id="node">
+        <option value="http://localhost:3001">Node A</option>
+        <option value="http://localhost:3002">Node B</option>
+        <option value="http://localhost:3003">Node C</option>
+      </select>
+
+      <label>Isi Pesan</label>
+      <input id="text" placeholder="Masukkan isi pesan">
+
+      <button onclick="send()">Kirim</button>
+    </div>
+
+    <!-- STATUS SISTEM -->
+    <div class="card system">
+      <h3>Status Sistem</h3>
+      <p>Multi-node cluster aktif</p>
+      <p>Replikasi pesan otomatis</p>
+      <p>Eventual consistency terjaga</p>
+      <p>Komunikasi berbasis HTTP</p>
+    </div>
+
+  </div>
+
+  <!-- LOG -->
+  <div class="card" style="margin-top:24px">
+    <h3>Log Aktivitas</h3>
+    <div id="list"></div>
+  </div>
+
+</div>
+
+<footer>
+  © 2026 DISPERSE • Sistem Terdistribusi
+</footer>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+document.getElementById("user").innerText =
+  params.get("user") || "Muhammad Fadli Maulana";
+
+const text = document.getElementById("text");
+const list = document.getElementById("list");
+const status = document.getElementById("status");
+const dot = document.getElementById("dot");
+
+async function send() {
+  const node = document.getElementById("node").value;
+  try {
+    await fetch(node + "/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text.value })
+    });
+    status.innerText = "Terhubung";
+    dot.className = "dot online";
+    load();
+  } catch {
+    status.innerText = "Node Tidak Terjangkau";
+    dot.className = "dot offline";
+  }
+}
+
+async function load() {
+  try {
+    const node = document.getElementById("node").value;
+    const res = await fetch(node + "/messages");
+    const data = await res.json();
+
+    list.innerHTML = data.map(m => `
+      <div class="log">
+        <b>${m.text}</b>
+        <small>
+          Asal Node: ${m.from}<br>
+          Waktu Kirim: ${m.sendTime}<br>
+          Waktu Terima: ${m.receivedTime}
+        </small>
+      </div>
+    `).join("");
+  } catch {}
+}
+
+load();
+</script>
+
+</body>
+</html>
